@@ -1,0 +1,77 @@
+/* css/responsive.css
+   Desktop-first responsive tweaks for compact homepage row
+*/
+
+/* Desktop (>= 1200px) use the horizontal 3-panel layout */
+@media (min-width: 1200px) {
+  .home-panels { display:flex; gap:20px; align-items:stretch; }
+  .home-panels > .panel-streak { flex-basis: 35%; }
+  .home-panels > .panel-quick { flex-basis: 40%; }
+  .home-panels > .panel-recent { flex-basis: 25%; }
+}
+
+/* Mobile fallback: stack vertically */
+@media (max-width: 899px) {
+  .home-panels{ display:block; }
+  .home-panels > *{ width:100%; margin-bottom:18px; }
+}
+
+/* Ensure homepage panels layout and grid responsiveness */
+
+
+
+/* Quick actions stack for mobile (already handled by style.css but reinforce) */
+@media (max-width: 900px) {
+  .quick-actions-row { flex-direction: column; gap: 12px; }
+  .ipa-grid { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+  .pinyin-grid { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+}
+/* Desktop tweaks for large displays */
+@media (min-width: 1900px) {
+  .app{ max-width: 1700px; margin:28px auto; }
+  .flashcard{ width:720px; height:360px; }
+}
+
+@media (max-width: 900px){
+  .vocab-grid { grid-template-columns: 1fr !important; }
+}
+
+/* Tighter mobile breakpoints for IPA/Pinyin grids on very small screens */
+@media (max-width: 600px) {
+  .ipa-grid {
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    gap: 8px;
+  }
+  
+  .ipa-cell {
+    min-height: 64px;
+    padding: 6px;
+  }
+  
+  .ipa-cell .ipa-symbol {
+    font-size: 16px;
+  }
+  
+  .ipa-cell .ipa-example {
+    font-size: 11px;
+  }
+  
+  .pinyin-grid {
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    gap: 6px;
+  }
+  
+  .pinyin-cell {
+    min-height: 56px;
+    padding: 6px;
+  }
+  
+  .pinyin-hanzi {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  
+  .pinyin-text {
+    font-size: 10px;
+  }
+}

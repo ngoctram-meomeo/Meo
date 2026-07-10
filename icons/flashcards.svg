@@ -1,0 +1,9 @@
+<!-- icons/flashcards.svg - stacked cards (single-color black) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+  <g fill="#000000" fill-rule="evenodd">
+    <rect x="3" y="7" width="14" height="9" rx="1.5" />
+    <rect x="6" y="4" width="14" height="9" rx="1.5" opacity="0.95"/>
+    <rect x="2.3" y="10.5" width="14" height="9" rx="1.4" opacity="0.9"/>
+    <path d="M5 10h6v1H5z" fill="#ffffff" opacity="0.12"/>
+  </g>
+</svg>

@@ -1,0 +1,1644 @@
+/* css/style.css
+   Compact desktop adjustments and homepage 3-panel layout
+   - Keeps existing colors, gradients, icons, typography, glassmorphism
+   - Reduces paddings, radii, blur, and vertical space to make UI denser
+   - Adds .home-panels layout for the horizontal row on desktop
+*/
+
+/* --- design tokens & compact settings --- */
+/* --- design tokens & font (replace :root block with this) --- */
+/* Load Inter for crisp UI text */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  /* Typography */
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --body-size: 16px;
+  --nav-size: 16px;
+  --card-title-size: 30px;
+
+  /* Color tokens (kept palette) */
+  --text-primary: #1F2937;        /* main text (light) */
+  --text-secondary: #0F172A;      /* muted/subtitles */
+  --heading-color: #3B2F2F;       /* headings (light mode) */
+
+  --accent-start: #4E8DBA;        /* blue */
+  --accent-end: #E9C46A;          /* gold */
+
+  /* Background images (use images/ folder) */
+  --bg-image-light: url("../images/background-light.jpg");
+  --bg-image-dark:  url("../images/background-dark.jpg");
+
+  /* Glass opacity — reduced (Task 2) */
+  --glass-opacity-light: 0.50;
+  --glass-opacity-dark: 0.42;
+
+  /* Card/panel surfaces */
+  --card-bg: rgba(255,255,255,var(--glass-opacity-light));
+  --panel-bg: rgba(255,255,255, calc(var(--glass-opacity-light) - 0.12));
+  --card-border: rgba(255,255,255,0.22);
+
+  /* Sizes & spacing */
+  --card-padding: 12px;
+  --card-gap-vertical: 18px;
+  --card-gap-horizontal: 20px;
+  --radius-card: 18px;
+  --glass-blur: 9px;
+
+  /* Buttons (gradient kept) */
+  --btn-gradient: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+  --btn-gradient-opaque: linear-gradient(90deg, rgba(78,141,186,0.96), rgba(233,196,106,0.96));
+  --btn-text-color: #ffffff;
+  --btn-height: 36px;
+  --btn-radius: 16px;
+
+  /* Progress */
+  --progress-height: 12px;
+
+  /* Shadows (soft Apple-like) */
+  --shadow-soft: 0 8px 20px rgba(10,16,24,0.06);
+  --shadow-strong: 0 18px 36px rgba(10,16,24,0.08);
+
+  /* transitions */
+  --t-fast: 250ms;
+  --t-std: 320ms;
+}
+
+/* If you have a variable override block for dark mode, ensure these values are present */
+body.dark{
+  --text-primary: #F8FAFC;       /* brighter for readability */
+  --text-secondary: #E0F2FE;
+  --heading-color: #FEF3C7;
+
+  --accent-start: #67B7E1;
+  --accent-end: #D6B66A;
+
+  --card-bg: rgba(18,25,40,var(--glass-opacity-dark));
+  --panel-bg: rgba(18,25,40, calc(var(--glass-opacity-dark) - 0.08));
+  --card-border: rgba(255,255,255,0.06);
+
+  --glass-blur: 8px;
+  --shadow-soft: 0 8px 20px rgba(0,0,0,0.48);
+  --shadow-strong: 0 18px 36px rgba(0,0,0,0.56);
+
+  /* Buttons in dark: ensure gradient still visible and text shows */
+  --btn-text-color: #041018;
+  --btn-gradient-opaque: linear-gradient(90deg, rgba(103,183,225,0.96), rgba(214,182,106,0.96));
+}
+
+/* Basic layout */
+*{box-sizing:border-box}
+html,body,#app{height:100%;margin:0;font-family:var(--font-family);font-size:var(--body-size);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* Light background + subtle warm overlay */
+body{
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background-image: var(--bg-image-light);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  transition: background-image 380ms ease, color 240ms ease;
+}
+
+/* subtle sunlight overlay on top of the image so glass reads well */
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,246,230,0.08), rgba(255,255,255,0.00));
+  mix-blend-mode: overlay;
+  transition: background-color 320ms ease;
+}
+
+/* Dark mode: use the dark image and a navy overlay, improve contrast */
+body.dark{
+  background-image: var(--bg-image-dark);
+  color: var(--text-primary); /* will be overridden by dark tokens if you have them */
+}
+
+/* Dark overlay (keeps the starry night feel but improves contrast) */
+body.dark::before{
+  background: linear-gradient(180deg, rgba(2,8,18,0.56), rgba(3,8,14,0.72));
+}
+/* App container */
+.app{max-width:1400px;margin:22px auto;display:flex;flex-direction:column;min-height:calc(100vh - 44px);position:relative;z-index:2}
+
+/* Header compact */
+.top-header{
+  position: relative;    /* needed to establish stacking context */
+  z-index: 11000;        /* very high so header and nav stay above content */
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;border-radius:calc(var(--radius-card) - 2px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.20); box-shadow:var(--shadow-soft); backdrop-filter: blur(var(--glass-blur));
+}
+/* Give the dropdown trigger explicit stacking so it is always clickable */
+.nav-item .dropdown-trigger {
+  position: relative;
+  z-index: 11010;        /* above .top-header content but below the panel if needed */
+}
+
+/* Ensure dropdown panels are topmost */
+.dropdown-panel {
+  z-index: 11020 !important; /* stronger guarantee the panel floats above content */
+  pointer-events: auto;      /* ensure it receives mouse events */
+}
+
+.logo img{width:40px;height:40px;border-radius:10px;box-shadow:var(--shadow-soft)}
+.logo strong{font-size:15px}
+.logo span{font-size:12px;color:var(--text-secondary)}
+.header-right{display:flex;align-items:center;gap:8px}
+
+/* Modern theme toggle button */
+#theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.12);
+  cursor: pointer;
+  transition: all 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  backdrop-filter: blur(var(--glass-blur));
+  position: relative;
+  overflow: hidden;
+}
+
+#theme-toggle:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(78,141,186,0.1);
+}
+
+#theme-toggle:active {
+  transform: translateY(-1px) scale(0.97);
+}
+
+#theme-icon {
+  width: 20px;
+  height: 20px;
+  filter: none;
+  opacity: 0.9;
+  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease;
+}
+
+#theme-toggle:hover #theme-icon {
+  opacity: 1;
+}
+
+/* Animation for icon rotation on toggle */
+body.dark #theme-icon {
+  transform: rotate(180deg);
+}
+/* Nav */
+.nav-tabs{display:flex;gap:8px;align-items:center}
+.nav-btn{padding:6px 8px;border-radius:14px;font-size:var(--nav-size);color:var(--text-secondary);cursor:pointer;transition:transform var(--t-fast);background:transparent}
+/* Dropdown nav styling (Language / Alphabet) — matches existing nav-btn visuals */
+.nav-item.dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Trigger button uses same nav-btn look but allow extra padding for caret */
+.nav-item .dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Caret styling (keeps subtle, matches nav-btn typography) */
+.nav-item .dropdown-caret {
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.9;
+  transition: transform 200ms var(--t-fast), opacity 160ms ease;
+}
+
+/* Default in-DOM panel (absolute fallback) */
+.dropdown-panel {
+  position: absolute; /* JS may switch to fixed when opened to pin to viewport */
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(var(--glass-blur));
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 220ms var(--t-fast), transform 220ms var(--t-fast);
+  z-index: 9999; /* high so it sits above content */
+}
+
+/* Panel items */
+.dropdown-panel .nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Hover style for items inside the panel (matches nav-btn hover) */
+.dropdown-panel .nav-btn:hover,
+.dropdown-panel .nav-btn:focus {
+  transform: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  color: var(--heading-color);
+  outline: none;
+  box-shadow: none;
+}
+
+/* Visible state (CSS-only fallback) */
+.nav-item.dropdown.open > .dropdown-panel,
+.nav-item.dropdown:hover > .dropdown-panel,
+.nav-item.dropdown:focus-within > .dropdown-panel {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Rotate caret when open */
+.nav-item.dropdown.open > .dropdown-trigger .dropdown-caret,
+.nav-item.dropdown:hover > .dropdown-trigger .dropdown-caret,
+.nav-item.dropdown:focus-within > .dropdown-trigger .dropdown-caret {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* Mobile: small adjustments */
+@media (max-width: 900px) {
+  .dropdown-panel {
+    position: absolute;
+    left: auto;
+    right: 0;
+    min-width: 160px;
+    top: calc(100% + 8px);
+  }
+  .dropdown-panel .nav-btn {
+    padding: 10px;
+  }
+}
+body.dark .nav-btn{background:rgba(15,23,42,0.3);color:var(--text-secondary)}
+
+body.dark .nav-btn:hover{background:rgba(15,23,42,0.5)}
+
+body.dark .nav-btn.active{background:rgba(15,23,42,0.8);color:var(--heading-color);border:1px solid rgba(224,242,254,0.2)}.nav-btn:hover{transform:translateY(-2px)}
+.nav-btn.active{background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.12);color:var(--heading-color);box-shadow:var(--shadow-soft)}
+
+/* Main */
+.main{padding:12px;z-index:2}
+
+/* HOME PANELS: horizontal row on desktop, stacked on mobile */
+.home-panels{display:flex;gap:var(--card-gap-horizontal);align-items:stretch}
+.home-panels > .panel-streak { flex: 0 0 35%; }
+.home-panels > .panel-quick { flex: 0 0 40%; }
+.home-panels > .panel-recent { flex: 0 0 25%; }
+.home-panels .card{display:flex;flex-direction:column;justify-content:flex-start}
+
+/* Mobile fallback */
+@media (max-width:900px){
+  .home-panels{display:block}
+  .home-panels > *{width:100%;margin-bottom:var(--card-gap-vertical)}
+}
+
+/* Card styles compact */
+.card{
+  padding:var(--card-padding);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(120%);
+  border:1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255, var(--glass-opacity-light));
+  color:var(--text-primary);
+  transition:transform var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+/* Light-mode form styles (explicit for clarity and consistency) */
+.card label {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.card input,
+.card select,
+.card textarea {
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+}
+
+.card input::placeholder,
+.card textarea::placeholder,
+.card select::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.card input:focus,
+.card select:focus,
+.card textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(78,141,186,0.2);
+  transform: translateY(-1px);
+}
+
+body.dark .card{ background: rgba(18,25,40,var(--glass-opacity-dark)); border:1px solid rgba(255,255,255,0.06); }
+
+.card:hover{ transform: translateY(-6px) }
+
+/* Titles compact */
+.title{font-size:calc(var(--card-title-size) - 4px);margin:0 0 6px 0;line-height:1.05;font-weight:700}
+.subtitle{color:var(--text-secondary);font-size:13px;margin:0}
+
+/* Progress */
+.progress-bar{height:var(--progress-height);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-start),var(--accent-end));transition:width 700ms cubic-bezier(.2,.9,.3,1)}
+
+/* Quick Actions: horizontal equal-width action cards */
+.quick-actions-row{
+  display:flex;
+  gap:12px;
+  align-items:stretch;
+  width:100%;
+}
+/* Quick Actions: action-card visually improved (gradient + subtle glass) */
+.quick-actions-row .action-card{
+  flex:1 1 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:10px;
+  border-radius:14px;
+  /* blend gradient with slight glass so background shows */
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid var(--card-border);
+  color: var(--btn-text-color);
+  min-height:80px;
+  cursor:pointer;
+  transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease, filter var(--t-fast) ease;
+  /* overlay a subtle gradient layer using pseudo-element to preserve glass */
+  position: relative;
+  overflow: hidden;
+}
+/* gradient overlay layer (keeps glass but adds color) */
+.quick-actions-row .action-card::before{
+  content:"";
+  position:absolute;inset:0;margin:-1px;border-radius:inherit;
+  background: linear-gradient(135deg, #4E8DBA, #E9C46A);
+  opacity: 0.25;
+  pointer-events:none;
+  transition: opacity var(--t-fast);
+}
+
+/* Dark mode: lighter gradient for action cards */
+body.dark .quick-actions-row .action-card::before{
+  background: linear-gradient(135deg, #67B7E1, #FEF3C7);
+  opacity: 0.35;
+}
+body.dark .quick-actions-row .action-card .action-icon{
+    background:linear-gradient(135deg,#67B7E1,#FEF3C7);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+}
+
+body.dark .quick-actions-row .action-card .action-label{
+    color:#F8FAFC;
+}
+/* content sits above overlay */
+.quick-actions-row .action-card .action-icon,
+.quick-actions-row .action-card .action-label{ position: relative; z-index: 1; }
+
+/* ensure label/icon look crisp */
+.quick-actions-row .action-card .action-icon{
+    font-size:28px;
+    background:linear-gradient(135deg,#4E8DBA,#E9C46A);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+}
+.quick-actions-row .action-card .action-label{
+    font-size:14px;
+    font-weight:600;
+    color:#1F2937;
+}
+/* Hover: brighten gradient layer and lift */
+.quick-actions-row .action-card:hover{
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-strong);
+}
+.quick-actions-row .action-card:hover::before{
+  opacity: 0.18; /* brighten overlay on hover */
+  filter: saturate(1.06);
+}
+
+/* Mobile: stack actions vertically */
+@media (max-width: 900px){
+  .quick-actions-row{ flex-direction:column; }
+  .quick-actions-row .action-card{ width:100%; }
+}
+/* Small icon buttons */
+.small-btn{padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));cursor:pointer;color:var(--text-primary)}
+.small-btn:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft)}
+
+/* NEW: Russian language support - Cyrillic grid */
+.cyrillic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cyrillic-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer;
+  transition: transform 240ms var(--ease-quick), box-shadow 240ms var(--ease-quick);
+  min-height: 100px;
+  role: button;
+}
+
+.cyrillic-cell:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(78,141,186,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+}
+
+.cyrillic-cell:active {
+  transform: translateY(-2px);
+}
+
+.cyrillic-upper {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.cyrillic-lower {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.cyrillic-name {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  text-align: center;
+}
+
+body.dark .cyrillic-cell {
+  background: linear-gradient(180deg, rgba(15,23,42,0.04), rgba(15,23,42,0.02));
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+body.dark .cyrillic-cell:hover {
+  background: linear-gradient(180deg, rgba(15,23,42,0.12), rgba(15,23,42,0.06));
+  box-shadow: 0 12px 32px rgba(67,183,225,0.12);
+}
+
+/* Flashcard sizes compact */
+.flashcard{width:640px;height:320px;perspective:1200px;border-radius:var(--radius-card)}
+.card-face{width:100%;height:100%;border-radius:inherit;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;padding:18px}
+
+/* Flashcards page centering styles (adds vertical + horizontal centering) */
+.flashcards-page{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height: calc(100vh - 140px); /* leave space for header/footer; adjust if needed */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Container card that holds the flashcard UI (slightly narrower for desktop) */
+.flashcard-container{
+  width: 820px; /* overall container width */
+  max-width: calc(100% - 48px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  padding: 14px;
+}
+
+/* Flashcard itself centered and responsive */
+.flashcard-area{ display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%;}
+.flashcard{ width: 640px; height: 320px; perspective:1200px; border-radius: 14px; margin: 0 auto; }
+@media (min-width: 1600px) { .flashcard { width: 720px; height:360px; } }
+
+/* card face keeps previous look but center content */
+.card-face{ display:flex; align-items:center; justify-content:center; text-align:center; padding:18px; }
+
+/* Center controls */
+.controls{ display:flex; gap:12px; justify-content:center; align-items:center; margin-top:12px; }
+
+/* Make control buttons visually aligned and compact */
+.control-btn{ padding:8px 12px; border-radius:14px; }
+
+/* Small screens: keep stacking and sizing sane */
+@media (max-width: 900px){
+  .flashcards-page{ min-height: auto; padding: 12px; }
+  .flashcard-container{ width:100%; }
+  .flashcard{ width: 100%; height: 260px; }
+  .controls{ flex-wrap:wrap; }
+}
+
+/* Stats grid compact 2x2 */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px;margin-bottom:12px}
+.stat-card{padding:10px;border-radius:12px;min-height:64px;text-align:center}
+
+/* Forms and inputs */
+label{color:var(--text-primary);font-weight:600;margin-bottom:6px;display:block}
+input,select,textarea{padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--text-primary)}
+input::placeholder{color:rgba(0,0,0,0.35)}
+
+/* Search panel for vocabulary pages */
+.vocab-search {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  width:100%;
+}
+.vocab-search input[type="search"]{
+  flex:1;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--card-border);
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  outline: none;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+.vocab-search input[type="search"]:focus{
+  box-shadow: 0 8px 24px rgba(14,20,30,0.06);
+  transform: translateY(-2px);
+}
+
+/* Dark-mode form text & placeholder adjustments
+   - Ensures labels, inputs, selects and textareas are readable in dark mode
+   - Targets form fields inside cards/dialogs (including Add Vocabulary)
+*/
+body.dark .card label,
+body.dark .card .subtitle,
+body.dark .card input,
+body.dark .card select,
+body.dark .card textarea,
+body.dark .card .action-label,
+body.dark .card .action-icon {
+  color: var(--text-primary) !important;    /* bright primary text in dark mode */
+}
+
+/* Keep input background as panel glass, but ensure contrast/border */
+body.dark .card input,
+body.dark .card select,
+body.dark .card textarea {
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+
+/* Placeholder color (various browser prefixes) */
+body.dark .card input::placeholder,
+body.dark .card textarea::placeholder,
+body.dark .card select::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.95;
+}
+body.dark .card input::-webkit-input-placeholder,
+body.dark .card textarea::-webkit-input-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.95;
+}
+body.dark .card input::-moz-placeholder,
+body.dark .card textarea::-moz-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.95;
+}
+body.dark .card input:-ms-input-placeholder,
+body.dark .card textarea:-ms-input-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.95;
+}
+body.dark .card input:-moz-placeholder,
+body.dark .card textarea:-moz-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.95;
+}
+
+/* Slightly emphasize input labels in forms */
+body.dark .card label{ font-weight:600; }
+
+/* If using inline elements (like placeholder-like labels inside inputs), ensure they inherit */
+body.dark .card [placeholder] { color: var(--text-secondary); }
+
+/* Small fallback for any icon images within form cards (except those with specific handling) */
+body.dark .card img[src^="icons/"]:not([src$="trash.svg"]) { filter: invert(1) saturate(0) brightness(1.05); }
+/* IPA grid */
+.ipa-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap:12px;
+  align-items:stretch;
+}
+.ipa-cell{
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  border-radius:10px;
+  padding:8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  aspect-ratio: 1 / 1;
+  min-height: 88px;
+  cursor:pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+}
+.ipa-cell .ipa-symbol{ font-size:20px; font-weight:700; color:var(--heading-color); margin-bottom:6px; }
+.ipa-cell .ipa-example{ font-size:13px; color:var(--text-secondary); }
+.ipa-cell:hover{ transform: translateY(-6px); box-shadow: var(--shadow-strong); background: rgba(255,255,255, calc(var(--glass-opacity-light) + 0.02)); }
+
+/* Pinyin grid */
+.pinyin-table {
+  display: grid;
+  grid-template-columns: 80px repeat(15, 80px);
+  grid-auto-rows: 60px;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px;
+}
+
+.pinyin-row {
+  display: contents;
+}
+
+.pinyin-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 200ms var(--ease-quick);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  min-height: 60px;
+  overflow: hidden;
+  word-wrap: break-word;
+}
+
+.pinyin-cell:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(78, 141, 186, 0.12);
+}
+
+.pinyin-header-cell {
+  background: linear-gradient(180deg, rgba(78, 141, 186, 0.12), rgba(78, 141, 186, 0.06));
+  border: 1px solid rgba(78, 141, 186, 0.2);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.pinyin-header-row .pinyin-header-cell {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+}
+
+.pinyin-initial-cell {
+  position: sticky;
+  left: 0;
+  z-index: 9;
+}
+
+.pinyin-header-row .pinyin-initial-cell {
+  left: 0;
+  z-index: 12;
+}
+
+.pinyin-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 13;
+}
+
+.pinyin-empty-cell {
+  background: rgba(255, 255, 255, 0.03);
+  cursor: default;
+}
+
+.pinyin-empty-cell:hover {
+  background: rgba(255, 255, 255, 0.03);
+  transform: none;
+  box-shadow: none;
+}
+
+body.dark .pinyin-cell {
+  background: rgba(15, 23, 42, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+body.dark .pinyin-cell:hover {
+  background: rgba(15, 23, 42, 0.35);
+  box-shadow: 0 8px 20px rgba(67, 183, 225, 0.12);
+}
+
+body.dark .pinyin-header-cell {
+  background: linear-gradient(180deg, rgba(67, 183, 225, 0.15), rgba(67, 183, 225, 0.08));
+  border: 1px solid rgba(67, 183, 225, 0.2);
+}
+
+body.dark .pinyin-empty-cell {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+/* Footer */
+.footer{padding:12px;text-align:center;color:var(--text-secondary);font-size:13px}
+
+/* SVG icons inherit color */
+svg{color:var(--text-primary);fill:currentColor;stroke:currentColor}
+
+/* Gradient for SVG icons in light mode */
+svg {
+  fill: url(#svg-gradient-light);
+}
+
+/* Define gradients for SVGs */
+svg defs {
+  display: none;
+}
+
+/* Light mode SVG gradient - darker blue to gold */
+body svg {
+  --svg-gradient-start: #4E8DBA;
+  --svg-gradient-end: #E9C46A;
+}
+
+/* Dark mode SVG gradient - lighter blue to amber */
+body.dark svg {
+  --svg-gradient-start: #67B7E1;
+  --svg-gradient-end: #FEF3C7;
+}
+
+/* Apply gradient filter to SVGs */
+svg[src^="icons/"] {
+  background: linear-gradient(135deg, var(--svg-gradient-start), var(--svg-gradient-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Icon color handling for img icons stored in icons/ folder
+   - Light mode: icons are black (SVG files use black fill)
+   - Dark mode: icons invert to white using CSS filter
+   - Exclude logo.svg so its gradient remains unchanged
+*/
+
+/* Default: ensure icon images show as-is (black) */
+img[src^="icons/"] {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 0 0 #4E8DBA) drop-shadow(0 0 0 #E9C46A);
+  opacity: 1;
+  transition: filter 220ms ease, opacity 200ms ease;
+}
+
+/* Light mode: gradient tinted icons */
+img[src^="icons/"] {
+  filter: drop-shadow(0 0 0.5px #4E8DBA);
+}
+
+/* Dark mode: lighter gradient tinted icons */
+body.dark img[src^="icons/"] {
+  filter: drop-shadow(0 0 0.5px #67B7E1) drop-shadow(0 0 0.2px #FEF3C7);
+}
+
+/* Prevent altering the logo (logo.svg) */
+img[src$="logo.svg"] { filter: none !important; }
+
+/* Dark mode: invert icon images from icons/ (black -> white)
+   This avoids modifying HTML. Only icons in icons/ are affected.
+*/
+body.dark img[src^="icons/"]:not([src$="logo.svg"]) {
+  /* invert black to white; fine-tune brightness/contrast if needed */
+  filter: invert(1) saturate(0) brightness(1.05);
+}
+
+/* Optional: slightly reduce opacity in light mode for softer look */
+img[src^="icons/"]:not([src$="logo.svg"]) {
+  opacity: 0.98;
+}
+
+/* Vocabulary grid: 3 columns of numbered cells */
+.vocab-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* Each vocab cell */
+.vocab-cell{
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 88px;
+  transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+}
+
+
+
+/* word and ipa lines */
+.vocab-word{ font-size:16px; font-weight:700; color:var(--heading-color); margin-top:8px; }
+.vocab-ipa{ font-size:13px; color:var(--text-secondary) }
+.vocab-meaning{ font-size:13px; color:var(--text-primary); margin-top:4px }
+.vocab-example{ font-size:12px; color:var(--text-secondary) }
+
+/* actions layout inside cell (bottom) */
+.vocab-cell-actions{
+  margin-top:auto; /* push actions to bottom */
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  align-items:center;
+}
+
+/* hover lift */
+.vocab-cell:hover{
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-strong);
+}
+
+/* Responsive: collapse to 1 column on small screens */
+@media (max-width: 900px){
+  .vocab-grid{
+    grid-template-columns: 1fr;
+  }
+ 
+  .vocab-cell{ min-height:64px; padding:8px; }
+}
+
+/* Pinyin cell sub-elements: hanzi and romanization */
+.pinyin-hanzi {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 4px;
+  line-height: 1;
+}
+
+.pinyin-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* Quiz page centering and dialog styles */
+.quiz-page{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height: calc(100vh - 140px); /* same approach as flashcards */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.quiz-container{
+  width: 820px;
+  max-width: calc(100% - 48px);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:center;
+  justify-content:flex-start;
+  padding: 16px;
+}
+
+/* Option button visual feedback consistent with theme */
+.option-btn{
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--card-border);
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  cursor:pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.option-btn.correct{ background: rgba(46,125,50,0.12); border-color: rgba(46,125,50,0.35); }
+.option-btn.wrong{ background: rgba(211,47,47,0.08); border-color: rgba(211,47,47,0.28); }
+
+/* Modal overlay card uses existing .card styles; small tweak to ensure center */
+.card.quiz-result {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* hide any leftover example text */
+.vocab-example { display: none !important; }
+.ipa-example { display: none !important; }
+.pinyin-hanzi { display: none !important; }
+
+/* ===== MUSIC PLAYER STYLES ===== */
+
+/* Grid layout for home panels */
+.home-panels-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap-vertical);
+  width: 100%;
+}
+
+.home-panels-top,
+.home-panels-bottom {
+  display: flex;
+  gap: var(--card-gap-horizontal);
+  align-items: stretch;
+}
+
+.home-panels-top {
+  flex-wrap: wrap;
+}
+
+.panel-music {
+  flex: 0 0 35%;
+  min-width: 200px;
+}
+
+.panel-recent {
+  flex: 1;
+}
+
+/* Music player card */
+.music-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px !important;
+}
+
+.music-header {
+  text-align: center;
+}
+
+.music-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--heading-color);
+  margin-bottom: 2px;
+}
+
+.music-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Vinyl record */
+.music-vinyl-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px 0;
+  height: 140px;
+}
+
+.music-vinyl {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15), inset 0 0 20px rgba(0, 0, 0, 0.2);
+  border: 4px solid rgba(0, 0, 0, 0.3);
+  transition: transform 0.05s linear;
+}
+
+body.dark .music-vinyl {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Control buttons */
+.music-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.music-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  color: var(--text-primary);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.music-btn:hover {
+  background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.music-btn:active {
+  transform: translateY(-1px) scale(0.97);
+}
+
+.music-btn.active {
+  background: linear-gradient(135deg, rgba(78,141,186,0.3), rgba(233,196,106,0.2));
+  border-color: rgba(78,141,186,0.4);
+}
+
+body.dark .music-btn.active {
+  background: linear-gradient(135deg, rgba(103,183,225,0.4), rgba(214,182,106,0.3));
+  border-color: rgba(103,183,225,0.5);
+}
+
+.music-play-btn {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  color: white;
+  font-size: 18px;
+  border: none;
+  font-weight: bold;
+}
+
+.music-play-btn:hover {
+  transform: scale(1.08);
+}
+
+/* Progress bar */
+.music-progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.music-progress {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-bg);
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.music-progress::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(78,141,186,0.3);
+}
+
+.music-progress::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 8px rgba(78,141,186,0.3);
+}
+
+.music-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Volume control */
+.music-volume-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.music-volume-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.music-volume {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-bg);
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.music-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-start);
+  cursor: pointer;
+}
+
+.music-volume::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-start);
+  cursor: pointer;
+  border: none;
+}
+
+/* Playlist */
+.music-playlist {
+  max-height: 100px;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 11px;
+}
+
+.music-playlist-item {
+  padding: 4px 6px;
+  margin: 2px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 150ms ease;
+}
+
+.music-playlist-item:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+}
+
+.music-playlist-item.active {
+  background: linear-gradient(135deg, rgba(78,141,186,0.2), rgba(233,196,106,0.1));
+  color: var(--heading-color);
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .panel-music {
+    flex: 0 0 45%;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-panels-top,
+  .home-panels-bottom {
+    flex-direction: column;
+  }
+
+  .panel-music,
+  .panel-recent {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .music-vinyl {
+    width: 100px;
+    height: 100px;
+  }
+
+  .music-vinyl-container {
+    height: 120px;
+  }
+}
+
+@media (max-width: 600px) {
+  .music-controls {
+    gap: 6px;
+  }
+
+  .music-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .music-play-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+
+  .music-playlist {
+    max-height: 80px;
+    font-size: 10px;
+  }
+}
+
+/* Persistent Music Player */
+#persistent-music-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.music-player-card {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  width: 320px !important;
+  max-width: calc(100vw - 40px) !important;
+  z-index: 9999 !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2) !important;
+  transition: all 300ms ease !important;
+}
+
+.music-player-card.minimized {
+  width: 160px !important;
+  height: auto !important;
+}
+
+.music-player-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.music-minimize-btn {
+  background: linear-gradient(135deg, rgba(78,141,186,0.2), rgba(233,196,106,0.1)) !important;
+  border: 1px solid rgba(78,141,186,0.3) !important;
+  border-radius: 8px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  font-size: 20px !important;
+  color: var(--text-primary) !important;
+  flex-shrink: 0;
+  transition: all 150ms ease !important;
+}
+
+.music-minimize-btn:hover {
+  background: linear-gradient(135deg, rgba(78,141,186,0.3), rgba(233,196,106,0.2)) !important;
+  transform: scale(1.05) !important;
+}
+
+.music-minimize-btn:active {
+  transform: scale(0.95) !important;
+}
+
+.music-player-content {
+  margin-top: 10px;
+  transition: all 300ms ease;
+}
+
+.music-player-card.minimized .music-player-content {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .music-player-card {
+    width: calc(100vw - 40px) !important;
+    bottom: 10px !important;
+    right: 20px !important;
+  }
+  
+  .music-player-card.minimized {
+    width: 100px !important;
+  }
+  
+  .music-vinyl {
+    width: 80px !important;
+    height: 80px !important;
+  }
+  
+  .music-vinyl-container {
+    height: 100px !important;
+  }
+  
+  .music-minimize-btn {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 18px !important;
+  }
+}
+
+/* NEW VIDEO POPUP FEATURE */
+.screen-video-btn {
+  position: fixed;
+  left: 20px;
+  bottom: 120px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4E8DBA, #E9C46A);
+  border: 2px solid rgba(255,255,255,0.5);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  box-shadow: 0 10px 30px rgba(78,141,186,0.5);
+  z-index: 99;
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.screen-video-btn:hover {
+  transform: translateY(-6px) scale(1.12);
+  box-shadow: 0 15px 45px rgba(78,141,186,0.7);
+  background: linear-gradient(135deg, rgba(78,141,186,1), rgba(233,196,106,1));
+}
+
+.screen-video-btn:active {
+  transform: translateY(-3px) scale(0.95);
+}
+
+body.dark .screen-video-btn {
+  background: linear-gradient(135deg, #67B7E1, #D6B66A);
+  box-shadow: 0 10px 30px rgba(103,183,225,0.5);
+}
+
+body.dark .screen-video-btn:hover {
+  background: linear-gradient(135deg, rgba(103,183,225,1), rgba(214,182,106,1));
+  box-shadow: 0 15px 45px rgba(103,183,225,0.7);
+}
+
+/* NEW VIDEO POPUP FEATURE */
+.video-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.video-popup-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.video-popup {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(120%);
+  width: 90%;
+  max-width: 900px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.8) translateY(50px);
+  opacity: 0;
+  transition: all 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.video-popup-overlay.active .video-popup {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+.video-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.video-popup-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.video-popup-close {
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  color: var(--text-primary);
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  transition: all 200ms ease;
+  opacity: 0.7;
+}
+
+.video-popup-close:hover {
+  background: rgba(255,255,255,0.15);
+  transform: rotate(90deg) scale(1.1);
+  opacity: 1;
+}
+
+.video-popup-close:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+.video-popup-content {
+  padding: 16px;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.15);
+  min-height: 300px;
+}
+
+.video-popup-content video {
+  width: 100%;
+  height: auto;
+  max-height: calc(85vh - 80px);
+  border-radius: 12px;
+  background: #000000;
+}
+
+body.dark .video-popup-content {
+  background: rgba(0,0,0,0.4);
+}
+
+@media (max-width: 900px) {
+  .screen-video-btn {
+    left: 16px;
+    bottom: 100px;
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+  
+  .video-popup {
+    width: 95%;
+    max-width: 100%;
+    max-height: 75vh;
+  }
+  
+  .video-popup-header {
+    padding: 12px 16px;
+  }
+  
+  .video-popup-title {
+    font-size: 18px;
+  }
+  
+  .video-popup-content {
+    padding: 12px;
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 600px) {
+  .screen-video-btn {
+    left: 12px;
+    bottom: 80px;
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+  
+  .video-popup {
+    max-height: 70vh;
+  }
+}
+
+/* NEW: Russian language support - Cyrillic grid */
+.cyrillic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cyrillic-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer;
+  transition: transform 240ms var(--ease-quick), box-shadow 240ms var(--ease-quick);
+  min-height: 100px;
+  role: button;
+}
+
+.cyrillic-cell:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(78,141,186,0.12);
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+}
+
+.cyrillic-cell:active {
+  transform: translateY(-2px);
+}
+
+.cyrillic-upper {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.cyrillic-lower {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.cyrillic-name {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  text-align: center;
+}
+
+body.dark .cyrillic-cell {
+  background: linear-gradient(180deg, rgba(15,23,42,0.04), rgba(15,23,42,0.02));
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+body.dark .cyrillic-cell:hover {
+  background: linear-gradient(180deg, rgba(15,23,42,0.12), rgba(15,23,42,0.06));
+  box-shadow: 0 12px 32px rgba(67,183,225,0.12);
+}

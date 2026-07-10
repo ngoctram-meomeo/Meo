@@ -1,0 +1,4 @@
+<!-- icons/book.svg - book icon (single-color black) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+  <path fill="#000000" d="M6 4h10a2 2 0 0 1 2 2v11.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 17.5V6a2 2 0 0 1 1-2zM7 7v9.5a.5.5 0 0 0 .5.5H17V7H7z"/>
+</svg>

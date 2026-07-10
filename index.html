@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Language Learning</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animation.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <meta name="description" content="Personal offline language learning app (English & Chinese) — MVP">
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top-header">
+      <div class="logo" id="logo">
+        <img src="icons/logo.svg" alt="logo" width="36" height="36">
+        <div class="brand">
+          <strong>Language</strong>
+          <span>Learning</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+          <img id="theme-icon" src="icons/moon.svg" alt="theme">
+        </button>
+<nav class="nav-tabs" aria-label="Main navigation">
+  <!-- Home button (restored) -->
+  <button data-route="#/" class="nav-btn">Home</button>
+
+  <!-- Language dropdown (replaces separate English/Chinese/Russian buttons) -->
+  <div class="nav-item dropdown" id="language-dropdown">
+    <button class="nav-btn dropdown-trigger" id="language-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="language-panel" type="button">
+      Language
+      <span class="dropdown-caret">▾</span>
+    </button>
+    <div class="dropdown-panel" id="language-panel" role="menu" aria-label="Languages">
+      <button data-route="#/english" class="nav-btn" role="menuitem" type="button">English</button>
+      <button data-route="#/chinese" class="nav-btn" role="menuitem" type="button">Chinese</button>
+      <button data-route="#/russian" class="nav-btn" role="menuitem" type="button">Russian</button>
+    </div>
+  </div>
+
+  <button data-route="#/flashcards" class="nav-btn">Flashcards</button>
+  <button data-route="#/quiz" class="nav-btn">Quiz</button>
+
+  <!-- Alphabet dropdown -->
+  <div class="nav-item dropdown" id="alphabet-dropdown">
+    <button class="nav-btn dropdown-trigger" id="alphabet-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="alphabet-panel" type="button">
+      Alphabet
+      <span class="dropdown-caret">▾</span>
+    </button>
+    <div class="dropdown-panel" id="alphabet-panel" role="menu" aria-label="Alphabets">
+      <button data-route="#/ipa" class="nav-btn" role="menuitem" type="button">IPA</button>
+      <button data-route="#/pinyin" class="nav-btn" role="menuitem" type="button">Pinyin</button>
+      <button data-route="#/cyrillic" class="nav-btn" role="menuitem" type="button">Cyrillic</button>
+    </div>
+  </div>
+
+  <button data-route="#/screen" class="nav-btn">Screen</button>
+</nav>
+      </div>
+    </header>
+
+    <main id="main" class="main">
+      <!-- content is dynamically rendered -->
+    </main>
+
+
+  </div>
+
+  <!-- ✅ NEW: PERSISTENT MUSIC PLAYER - OUTSIDE main, STAYS ACROSS ALL PAGES -->
+  <div id="persistent-music-container" style="display: none;">
+    <!-- Music player will be injected here and persist -->
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/music-player.js"></script>
+  <script src="js/cyrillic.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro/dist/index.js"></script>
+</body>
+</html>

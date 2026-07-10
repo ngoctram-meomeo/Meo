@@ -1,0 +1,98 @@
+/* animation.css — polished animations for glass UI (keeps original animation names/timings)
+   - Fade-in, blur entrance, hover lift, soft glow
+   - Flip card transition preserved (only enhanced)
+*/
+
+/* Ease presets */
+:root{
+  --ease-quick: cubic-bezier(.2,.9,.3,1);
+  --ease-smooth: cubic-bezier(.16,.84,.24,1);
+}
+
+/* Fade in + slight up motion */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0px); }
+}
+
+/* Subtle pulse/glow for interactive elements */
+@keyframes softGlow {
+  0% { box-shadow: 0 6px 18px rgba(78,141,186,0.06); transform: translateY(0); }
+  50% { box-shadow: 0 18px 44px rgba(78,141,186,0.08); transform: translateY(-2px); }
+  100% { box-shadow: 0 6px 18px rgba(78,141,186,0.06); transform: translateY(0); }
+}
+
+/* Apply fadeInUp to cards for a gentle entrance */
+.card{ animation: fadeInUp 420ms var(--ease-smooth) both; }
+
+/* Button hover lift effect is handled in style.css via transform; add transition smoothing */
+.action-btn, .control-btn, .nav-btn, .small-btn{
+  transition: transform 200ms var(--ease-quick), box-shadow 220ms var(--ease-quick), filter 180ms var(--ease-quick);
+  will-change: transform, box-shadow;
+}
+
+/* Focus/active micro-animation for buttons */
+.action-btn:active, .control-btn:active { transform: translateY(-2px) scale(0.995); }
+
+/* Flip card — keep existing timing but add subtle glow on flip */
+.flip-container{position:relative}
+.flip-card-inner{
+  position:relative; width:100%; height:100%; transform-style:preserve-3d;
+  transition: transform 560ms cubic-bezier(.2,.9,.3,1);
+  will-change: transform; border-radius:inherit;
+}
+.flip-card-inner.flipped{ transform: rotateY(180deg); box-shadow: 0 40px 80px rgba(0,0,0,0.12); }
+
+/* Delete button styling */
+.delete-btn {
+  transition: transform 200ms var(--ease-quick), box-shadow 220ms var(--ease-quick), filter 180ms var(--ease-quick), background 180ms var(--ease-quick) !important;
+  border-color: rgba(211, 47, 47, 0.3) !important;
+}
+
+.delete-btn:hover {
+  background: rgba(211, 47, 47, 0.08) !important;
+  border-color: rgba(211, 47, 47, 0.5) !important;
+  transform: translateY(-3px);
+}
+
+.delete-btn:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* Delete button icon color in light mode */
+body .delete-btn img[src$="trash.svg"] {
+  filter: none;
+  opacity: 0.9;
+}
+
+/* Delete button icon in dark mode */
+body.dark .delete-btn img[src$="trash.svg"] {
+  filter: invert(1) saturate(0) brightness(1.05);
+}
+/* faces */
+.flip-front, .flip-back{
+  position:absolute; top:0; left:0; right:0; bottom:0; border-radius:inherit;
+  backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:18px; transition: transform 420ms var(--ease-smooth), opacity 420ms var(--ease-smooth);
+}
+.flip-back{ transform: rotateY(180deg); }
+
+/* Micro interactions */
+.grid-item, .option-btn, .small-btn { transition: transform 240ms var(--ease-quick), box-shadow 240ms var(--ease-quick); }
+.grid-item:hover, .option-btn:hover, .small-btn:hover{ transform: translateY(-6px); box-shadow: 0 20px 48px rgba(8,12,20,0.12); }
+
+/* Hover animation for new action cards and grid cells */
+.action-card, .ipa-cell, .pinyin-cell {
+  transition: transform 220ms cubic-bezier(.2,.9,.3,1), box-shadow 220ms cubic-bezier(.2,.9,.3,1), filter 220ms cubic-bezier(.2,.9,.3,1);
+  will-change: transform, box-shadow;
+}
+
+/* Soft blur for overlayed elements */
+.backdrop-blur{ backdrop-filter: blur(10px) saturate(120%); }
+
+/* Subtle brighten on hover for action-card */
+.quick-actions-row .action-card:hover,
+.action-card:focus{
+  filter: brightness(1.04);
+  transition: filter 200ms ease, transform 200ms ease;
+}
